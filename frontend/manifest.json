@@ -1,0 +1,9 @@
+{
+  "name": "Dhwani — Every Path Has a Voice",
+  "short_name": "Dhwani",
+  "description": "Wearable + smartphone last-metre navigation aid for blind and low-vision users.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#f59e0b"
+}

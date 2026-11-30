@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Dhwani — Every Path Has a Voice</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f59e0b'/><text x='50%' y='58%' text-anchor='middle' font-size='32' font-weight='800' fill='%23111318'>ध्व</text></svg>" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">ध्व</div>
+      <div>
+        <h1>Dhwani</h1>
+        <p class="subtitle">Every Path Has a Voice · Last-Metre Wearable Navigation</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnContrast" class="btn btn-secondary" type="button" aria-label="Toggle high contrast mode">
+        High Contrast
+      </button>
+      <button id="btnMute" class="btn btn-secondary" type="button" aria-label="Mute or unmute spoken guidance">
+        Mute Voice
+      </button>
+      <button id="btnSettings" class="btn btn-accent" type="button" aria-label="Open language, speed, and API settings">
+        Language &amp; APIs
+      </button>
+    </div>
+  </header>
+
+  <!-- Open-Ear Earpiece Live Output Banner -->
+  <section id="hudBanner" class="hud-banner" aria-live="assertive" aria-atomic="true">
+    <div class="hud-meta">
+      <span id="hudPriority" class="priority-pill" data-priority="3">P3 · ROUTE</span>
+      <span id="hudStage" class="stage-pill">Route Guidance</span>
+      <span id="hudEngineBadge" class="engine-pill">Voice: Offline Speech</span>
+      <span class="cane-pill" title="White cane remains essential for steps, kerbs, and ground texture">
+        White Cane Active
+      </span>
+    </div>
+    <p id="hudSpokenText" class="hud-spoken">
+      Tap Start or Auto-Walk to begin guiding toward the clinic entrance.
+    </p>
+    <div class="hud-telemetry">
+      <div class="stereo-indicator" aria-label="Earpiece stereo direction">
+        <span>Ear Cue:</span>
+        <strong id="hudPanLeft" class="pan-dot">L</strong>
+        <strong id="hudPanCenter" class="pan-dot active">C</strong>
+        <strong id="hudPanRight" class="pan-dot">R</strong>
+      </div>
+      <div>Remaining: <strong id="hudDistance">50.0 m</strong></div>
+      <div>Vision: <strong id="hudLatency">Local &lt; 5 ms</strong></div>
+    </div>
+  </section>
+
+  <!-- Mode Switcher -->
+  <nav class="mode-tabs" role="tablist" aria-label="Prototype mode">
+    <button id="tabSim" class="tab-btn active" type="button" role="tab" aria-selected="true">
+      Walk to Clinic Simulator (50m → Handle)
+    </button>
+    <button id="tabCam" class="tab-btn" type="button" role="tab" aria-selected="false">
+      Live Camera AI (OpenCV + Sarvam Vision)
+    </button>
+  </nav>
+
+  <main class="workspace">
+    <!-- Left Column: Visual Viewport -->
+    <section class="viewport-column">
+      <div id="simView" class="panel">
+        <div class="panel-header">
+          <h2>3D Wearable Camera View (Simulator)</h2>
+          <span class="hint">Drag to look around (or steer 3D hand ≤2m) · Scroll or W/S to walk</span>
+        </div>
+        <div class="sim-stage">
+          <canvas id="simWebGL" width="640" height="400" aria-label="3D first-person walk to clinic simulation"></canvas>
+          <canvas id="simOverlay" width="640" height="400" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="control-strip">
+          <button id="btnAutoWalk" class="btn btn-primary" type="button">Auto-Walk</button>
+          <button id="btnResetWalk" class="btn btn-secondary" type="button">Reset 50m Walk</button>
+          <button id="btnOpenDrain" class="btn btn-danger" type="button">Toggle Open Drain</button>
+          <button id="btnScooter" class="btn btn-danger-outline" type="button">Toggle Scooter</button>
+          <button id="btnFlipHandle" class="btn btn-secondary" type="button">Flip Handle L/R</button>
+          <button id="btnReadSignSim" class="btn btn-teal" type="button">Read Signboard</button>
+        </div>
+
+        <div class="subcontrols-grid">
+          <div class="control-box">
+            <label>Jump Distance along Route</label>
+            <div class="pill-row">
+              <button class="btn btn-chip" type="button" data-jump="50">50 m</button>
+              <button class="btn btn-chip" type="button" data-jump="20">20 m</button>
+              <button class="btn btn-chip" type="button" data-jump="10">10 m</button>
+              <button class="btn btn-chip" type="button" data-jump="3">3 m</button>
+              <button class="btn btn-chip" type="button" data-jump="1">1 m (Door)</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <label for="headYawSlider">Head-Camera Yaw: <strong id="headYawVal">0°</strong></label>
+            <input id="headYawSlider" type="range" min="-45" max="45" value="0" />
+            <div class="pill-row">
+              <button class="btn btn-chip" type="button" data-yaw="-35">Look Away Left (-35°)</button>
+              <button class="btn btn-chip" type="button" data-yaw="0">Center (0°)</button>
+              <button class="btn btn-chip" type="button" data-yaw="35">Look Away Right (+35°)</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <label>Reach Hand to Door Handle (≤ 2 m)</label>
+            <div class="pill-row">
+              <button class="btn btn-chip" type="button" data-hand="left">Hand Left</button>
+              <button class="btn btn-chip" type="button" data-hand="up">Hand Up</button>
+              <button class="btn btn-chip" type="button" data-hand="down">Hand Down</button>
+              <button class="btn btn-chip" type="button" data-hand="right">Hand Right</button>
+              <button id="btnOpenDoor" class="btn btn-teal" type="button">Open Door</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="camView" class="panel hidden">
+        <div class="panel-header">
+          <h2>Live Camera &amp; Hybrid Vision Analyzer</h2>
+          <span id="camStatusMsg" class="hint">Start webcam or test with sample scenes</span>
+        </div>
+        <div class="camera-stage">
+          <video id="camVideo" playsinline muted class="hidden-video"></video>
+          <canvas id="camCanvas" width="640" height="400" aria-label="Live camera detection overlay"></canvas>
+        </div>
+        <div class="control-strip">
+          <button id="btnStartCam" class="btn btn-primary" type="button">Start Camera</button>
+          <button id="btnStopCam" class="btn btn-secondary" type="button">Stop Camera</button>
+          <button id="btnReadSignCam" class="btn btn-teal" type="button">Read Sign (Sarvam Vision)</button>
+          <label class="btn btn-secondary file-btn">
+            Upload Photo
+            <input id="camFileInput" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+        <div class="control-box">
+          <label>Test Offline OpenCV Pipeline with Sample Frames</label>
+          <div class="pill-row">
+            <button class="btn btn-chip" type="button" data-sample="door">Sample: Clinic Door</button>
+            <button class="btn btn-chip" type="button" data-sample="handle">Sample: Handle &amp; Hand</button>
+            <button class="btn btn-chip" type="button" data-sample="drain">Sample: Open Drain</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Hands-Free Voice Commands & Spoken Log -->
+    <aside class="voice-column">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Hands-Free Voice Commands</h2>
+        </div>
+        <button id="btnMic" class="btn btn-mic" type="button">
+          Ask Dhwani (Mic)
+        </button>
+        <p class="hint">Quick spoken query triggers (or press Space):</p>
+        <div class="query-stack">
+          <button class="btn btn-query" type="button" data-query="Dhwani, help me find the clinic entrance">
+            “Dhwani, help me find the clinic entrance”
+          </button>
+          <button class="btn btn-query" type="button" data-query="Where is the entrance?">
+            “Where is the entrance?”
+          </button>
+          <button class="btn btn-query" type="button" data-query="How far away is it now?">
+            “How far away is it now?”
+          </button>
+          <button class="btn btn-query" type="button" data-query="Where is the handle?">
+            “Where is the handle?”
+          </button>
+          <button class="btn btn-query" type="button" data-query="Read the sign">
+            “Read the sign”
+          </button>
+          <button class="btn btn-query" type="button" data-query="Pause updates">
+            “Pause updates” / “Resume”
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Earpiece Transcript Log</h2>
+        </div>
+        <ul id="transcriptLog" class="transcript-log"></ul>
+      </section>
+
+      <section class="panel specs-card">
+        <h3>Hardware Target &amp; Safety</h3>
+        <ul>
+          <li><strong>Under ₹4,000 add-on:</strong> Clip-on USB/OTG camera + open-ear bone/air earpiece using user's existing smartphone.</li>
+          <li><strong>Offline Safety First:</strong> Open drain, drop-off &amp; obstacle alerts run locally with zero internet dependency.</li>
+          <li><strong>Keys:</strong> <kbd>W/S</kbd> walk · <kbd>A/D</kbd> turn head · <kbd>H</kbd> drain hazard · <kbd>Space</kbd> mic.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Language, Speaking Speed & API Settings Drawer -->
+  <aside id="settingsDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="drawer-header">
+      <h2 id="settingsTitle">Language, Speed &amp; Regional AI APIs</h2>
+      <button id="btnCloseSettings" class="btn btn-secondary" type="button">Close</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="field">
+        <label for="languageSelect">Preferred Language (10 Indian Languages + English)</label>
+        <select id="languageSelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="speedSlider">Speaking Speed: <strong id="speedLabel">1.00x</strong></label>
+        <input id="speedSlider" type="range" min="0.7" max="1.75" step="0.05" value="1.0" />
+      </div>
+
+      <div class="field">
+        <label for="voiceProviderSelect">Regional Voice Engine (TTS &amp; STT)</label>
+        <select id="voiceProviderSelect">
+          <option value="offline">Offline Browser Speech (Zero API Keys)</option>
+          <option value="gnani">Gnani AI (Timbre TTS + Prisma STT)</option>
+          <option value="sarvam">Sarvam AI (Bulbul TTS + Saaras STT)</option>
+          <option value="auto">Auto (Gnani → Sarvam → Offline Fallback)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="visionModeSelect">Vision Engine</label>
+        <select id="visionModeSelect">
+          <option value="offline">Offline OpenCV Only (Always Free)</option>
+          <option value="hybrid">Hybrid (Offline Safety + Sarvam Vision Signs)</option>
+        </select>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="field">
+        <label for="gnaniKeyInput">Gnani Vachana API Key (<code>X-API-Key-ID</code>)</label>
+        <input id="gnaniKeyInput" type="password" placeholder="Optional — or set GNANI_API_KEY in .env" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="sarvamKeyInput">Sarvam AI Key (<code>api-subscription-key</code> — free trial credits)</label>
+        <input id="sarvamKeyInput" type="password" placeholder="Optional — or set SARVAM_API_KEY in .env" autocomplete="off" />
+      </div>
+
+      <p id="envStatusNote" class="hint"></p>
+
+      <div class="pill-row">
+        <button id="btnSaveKeys" class="btn btn-primary" type="button">Apply Settings</button>
+        <button id="btnClearKeys" class="btn btn-secondary" type="button">Clear Session Keys</button>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

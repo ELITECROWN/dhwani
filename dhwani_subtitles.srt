@@ -1,0 +1,83 @@
+1
+00:00:00,500 --> 00:00:12,188
+For millions of blind and low-vision pedestrians, getting to a clinic isn't just about GPS. Maps stop at the street—leaving the hardest part unsolved: the last few metres.
+
+2
+00:00:12,988 --> 00:00:29,332
+Meet Dhwani. Using a lightweight clip-on camera, an open-ear earpiece, and the smartphone they already own, Dhwani gives every path a voice—keeping added hardware under ₹4,000 while working alongside a white cane.
+
+3
+00:00:30,532 --> 00:00:45,364
+Built for everyday India, Dhwani integrates Gnani & Sarvam APIs while keeping core hazard safety offline. Switching spoken directions to Hindi.
+
+4
+00:00:46,154 --> 00:00:50,954
+Dhwani [Gnani Hindi]: 'क्लीनिक का प्रवेश द्वार लगभग 50 मीटर दूरी पे है। सीधे रास्ते पे चलते रहें।' (Clinic entrance ~50m ahead)
+
+5
+00:00:51,854 --> 00:01:03,590
+In this first-person 3D simulation, Dhwani tracks the route down the tactile footpath and transitions seamlessly from map distance to visual camera lock.
+
+6
+00:01:04,380 --> 00:01:06,300
+Dhwani [Gnani Hindi]: 'लगभग 20 मीटर दूरी पे है।' (About 20 metres to go)
+
+7
+00:01:07,340 --> 00:01:10,700
+Dhwani [Gnani Hindi]: 'दरवाज़ा लगभग 10 मीटर दूरी पे है, हल्का बाईं ओर।' (Door ~10m slightly left)
+
+8
+00:01:11,600 --> 00:01:22,616
+Using Sarvam Vision AI, Dhwani inspects the entrance signboard and bilingual surroundings aloud, and answers hands-free voice queries on demand.
+
+9
+00:01:23,406 --> 00:01:28,686
+Sarvam Vision + Gnani Hindi: 'सामने आशा क्लिनिक का प्रवेश द्वार है। लगभग 10 मीटर और बाकी है, सीधे आगे।'
+
+10
+00:01:29,586 --> 00:01:41,394
+Safety always takes top priority. When an open drain or parked scooter suddenly appears ahead, critical P0 alerts immediately interrupt routine speech.
+
+11
+00:01:42,274 --> 00:01:44,407
+Dhwani [P0 HAZARD]: 'रुकिए! खुली नाली सीधे आगे है।' (Stop. Open drain ahead)
+
+12
+00:01:45,487 --> 00:01:47,620
+Dhwani [P0 HAZARD · Left]: 'रुकिए! स्कूटर आपकी बाईं ओर है।' (Stop. Parked scooter to your left)
+
+13
+00:01:48,520 --> 00:01:58,192
+If the user looks away and loses camera sight of the door, Dhwani immediately pauses distance updates—and resumes as soon as it returns.
+
+14
+00:01:59,122 --> 00:02:03,922
+Dhwani [P1 PAUSED]: 'दरवाज़ा कैमरे से ओझल हो गया है। दोबारा दिखने तक दूरी बताना रोक रहा हूँ।' (Lost sight)
+
+15
+00:02:04,862 --> 00:02:08,542
+Dhwani [P1 RESUMED]: 'दरवाज़ा फिर से दिख रहा है। लगभग 3 मीटर दूरी पे है।' (Door back in view)
+
+16
+00:02:09,442 --> 00:02:20,314
+At the final metre, Dhwani announces the handle side and height, guides the reaching hand right onto the brass handle, and opens the door cleanly.
+
+17
+00:02:21,104 --> 00:02:26,384
+Dhwani [P2]: 'आप लगभग एक मीटर दूरी पे हैं। हैंडल दरवाज़े के दाएँ तरफ, कमर की ऊँचाई पे है।'
+
+18
+00:02:27,174 --> 00:02:29,254
+Dhwani [P2]: 'अपना हाथ थोड़ा दाईं ओर ले जाएँ।' (Move hand right)
+
+19
+00:02:30,184 --> 00:02:33,864
+Dhwani [P2 ALIGNED]: 'आपका हाथ हैंडल पे है। दरवाज़ा खोलने के लिए आगे धकेलें।' (Hand on handle)
+
+20
+00:02:34,794 --> 00:02:38,634
+Dhwani [DOOR OPEN]: 'दरवाज़ा खुल गया है। क्लीनिक के अंदर रास्ता आगे साफ़ है।' (Door opened wide)
+
+21
+00:02:39,734 --> 00:02:54,302
+Even with zero internet, Dhwani's offline OpenCV analyzer detects doorways, handles, hands, and open drains in milliseconds. Dhwani — Every Path Has a Voice.
